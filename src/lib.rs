@@ -1,4 +1,4 @@
-//! pngdeer: lossy PNG compression that finds, per image, the smallest palette PNG keeping a
+//! slimdeer: lossy PNG compression that finds, per image, the smallest palette PNG keeping a
 //! SSIMULACRA2 quality. The same code runs the command-line tool (src/main.rs) and the browser build
 //! (web/wasm), and both write the same bytes for the same input.
 //!
@@ -11,25 +11,30 @@
 //! - webp: WebP output, the smaller of a palette image losslessly and a lossy file of the same
 //!   quality (a JPEG photo: the lossy file)
 //! - jpeg: JPEG photos re-encoded at the lowest quality that keeps the target
+//! - avif: AVIF output, libaom's smallest file that keeps the target (a JPEG photo's too)
 //! - compress (here): the whole pipeline for one file
 
 // Index loops over a color's few coordinates read better here than zipped iterators.
 #![allow(clippy::needless_range_loop)]
 
 pub mod apng;
+#[cfg(feature = "avif")]
+pub mod avif;
 pub mod codec;
 mod color;
 #[cfg(feature = "jpeg")]
 pub mod jpeg;
 mod palette;
 mod par;
-#[cfg(any(feature = "webp", feature = "jpeg"))]
+#[cfg(any(feature = "webp", feature = "jpeg", feature = "avif"))]
 mod quality;
 mod remap;
 pub mod search;
 #[cfg(feature = "webp")]
 pub mod webp;
 
+#[cfg(feature = "avif")]
+pub use avif::{compress_avif, CompressedAvif};
 use codec::Error;
 #[cfg(feature = "jpeg")]
 pub use jpeg::{compress_jpeg, CompressedJpeg};
@@ -58,7 +63,7 @@ pub struct Settings {
     pub preview_pixels: usize,
     /// Milliseconds since some fixed point, for the report's time breakdown (wasm has no std clock).
     pub clock: Option<fn() -> f64>,
-    /// How compress_webp encodes (the defaults are what pngdeer ships; for experiments).
+    /// How compress_webp encodes (the defaults are what slimdeer ships; for experiments).
     pub webp: WebpOptions,
 }
 
