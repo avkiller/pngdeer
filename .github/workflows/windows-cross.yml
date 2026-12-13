@@ -39,13 +39,13 @@ jobs:
 
       - name: Check output
         run: |
-          ls -lh target/x86_64-pc-windows-gnu/release/pngdeer.exe
-          file target/x86_64-pc-windows-gnu/release/pngdeer.exe
+          ls -lh target/x86_64-pc-windows-gnu/release/*deer.exe
+          file target/x86_64-pc-windows-gnu/release/slimdeer.exe
 
       - uses: actions/upload-artifact@v6
         with:
           name: pngdeer-windows-x86_64-gnu
-          path: target/x86_64-pc-windows-gnu/release/pngdeer.exe
+          path: target/x86_64-pc-windows-gnu/release/slimdeer.exe
           
   release:
     needs: build-windows
