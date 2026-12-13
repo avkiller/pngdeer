@@ -4,9 +4,9 @@ on:
   workflow_dispatch: 
     inputs:
       tag:
-        description: 'Release tag (e.g. 0.2.1)'
+        description: 'Release tag (e.g. 0.3.1)'
         required: true
-        default: '0.2.1'
+        default: '0.3.1'
       publish:
         description: 'Publish to GitHub Release'
         type: boolean
@@ -44,7 +44,7 @@ jobs:
 
       - uses: actions/upload-artifact@v6
         with:
-          name: pngdeer-windows-x86_64-gnu
+          name: slimdeer-windows-x86_64-gnu
           path: target/x86_64-pc-windows-gnu/release/slimdeer.exe
           
   release:
@@ -56,18 +56,18 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: pngdeer-windows-x86_64-gnu
+          name: slimdeer-windows-x86_64-gnu
           path: dist
 
       - name: Rename artifact for release
         run: |
-          mv dist/pngdeer.exe "dist/pngdeer-${{ inputs.tag }}-windows-x86_64-gnu.exe"
+          mv dist/slimdeer.exe "dist/slimdeer-${{ inputs.tag }}-windows-x86_64-gnu.exe"
 
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.tag }}
           name: ${{ inputs.tag }}
-          files: dist/pngdeer-*.exe
+          files: dist/slimdeer-*.exe
           draft: false
           prerelease: false
           generate_release_notes: false
